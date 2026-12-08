@@ -1,0 +1,447 @@
+{
+    "status":  "completed",
+    "message":  "Security assessment workflow completed",
+    "generated_at":  "2026-12-06T06:34:30.602653+00:00",
+    "security_observation":  {
+                                 "method":  "PUT",
+                                 "host":  "localhost:9000",
+                                 "bucket":  "upload-test-bucket",
+                                 "object":  "safe-test-3.txt",
+                                 "credentialPresent":  true,
+                                 "credentialTime":  null,
+                                 "expirySeconds":  60,
+                                 "signaturePresent":  true,
+                                 "fileName":  "safe-test-3.txt",
+                                 "fileExtension":  null,
+                                 "contentType":  null,
+                                 "fileSize":  null,
+                                 "maxFileSize":  null,
+                                 "allowedContentTypes":  null,
+                                 "uploadStatus":  null,
+                                 "overwriteChecked":  false,
+                                 "overwriteAllowed":  null,
+                                 "callbackChecked":  false,
+                                 "callbackValid":  null
+                             },
+    "test_plan":  {
+                      "planner":  "Security Planner Agent",
+                      "number_of_tests":  7,
+                      "tests":  [
+                                    {
+                                        "id":  "V1",
+                                        "test":  "credential_validity",
+                                        "priority":  "high",
+                                        "reason":  "Review temporary upload credential metadata."
+                                    },
+                                    {
+                                        "id":  "V2",
+                                        "test":  "credential_ttl",
+                                        "priority":  "high",
+                                        "reason":  "Review the observed upload credential expiry."
+                                    },
+                                    {
+                                        "id":  "V3",
+                                        "test":  "file_restrictions",
+                                        "priority":  "high",
+                                        "reason":  "Review file type and size restriction metadata."
+                                    },
+                                    {
+                                        "id":  "V4",
+                                        "test":  "file_overwrite",
+                                        "priority":  "high",
+                                        "reason":  "Review object key and overwrite protection evidence."
+                                    },
+                                    {
+                                        "id":  "V5",
+                                        "test":  "access_control",
+                                        "priority":  "high",
+                                        "reason":  "Review cloud bucket and access-control metadata."
+                                    },
+                                    {
+                                        "id":  "V6",
+                                        "test":  "callback_security",
+                                        "priority":  "medium",
+                                        "reason":  "Review callback and upload observation integrity metadata."
+                                    },
+                                    {
+                                        "id":  "AUTH",
+                                        "test":  "authentication",
+                                        "priority":  "high",
+                                        "reason":  "Review the observed upload method and authentication evidence."
+                                    }
+                                ],
+                      "note":  "These are planned checks. Missing evidence must be collected before drawing a security conclusion."
+                  },
+    "test_results":  {
+                         "engine":  "Security Test Engine",
+                         "number_of_results":  7,
+                         "results":  [
+                                         {
+                                             "test":  "credential_validity",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "Credential and signature metadata were observed. Actual credential validity, authorization and expiry were not independently tested.",
+                                             "id":  "V1",
+                                             "priority":  "high"
+                                         },
+                                         {
+                                             "test":  "credential_ttl",
+                                             "status":  "CHECKED",
+                                             "details":  "Observed expiry is 60 seconds, within the configured 300-second review threshold. Actual credential enforcement was not tested.",
+                                             "id":  "V2",
+                                             "priority":  "high"
+                                         },
+                                         {
+                                             "test":  "file_restrictions",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "File MIME type or size is missing. Send contentType and fileSize to assess the metadata.",
+                                             "id":  "V3",
+                                             "priority":  "high"
+                                         },
+                                         {
+                                             "test":  "file_overwrite",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "Overwrite behavior has not been tested. Object-name metadata alone cannot establish overwrite protection.",
+                                             "id":  "V4",
+                                             "priority":  "high"
+                                         },
+                                         {
+                                             "test":  "access_control",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "Bucket metadata observed: upload-test-bucket. Public visibility, object permissions and unauthorized access have not been independently tested.",
+                                             "id":  "V5",
+                                             "priority":  "high"
+                                         },
+                                         {
+                                             "test":  "callback_security",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "No callback validation evidence was supplied. Callback authenticity has not been tested.",
+                                             "id":  "V6",
+                                             "priority":  "medium"
+                                         },
+                                         {
+                                             "test":  "authentication",
+                                             "status":  "NEEDS_VERIFICATION",
+                                             "details":  "Observed upload method: PUT. Authentication enforcement was not independently tested.",
+                                             "id":  "AUTH",
+                                             "priority":  "high"
+                                         }
+                                     ],
+                         "note":  "Preliminary metadata checks only. NEEDS_VERIFICATION means more evidence is required."
+                     },
+    "verification_report":  {
+                                "agent":  "Security Verification Agent",
+                                "number_reviewed":  7,
+                                "results":  [
+                                                {
+                                                    "test":  "credential_validity",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "Credential and signature metadata were observed. Actual credential validity, authorization and expiry were not independently tested.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                },
+                                                {
+                                                    "test":  "credential_ttl",
+                                                    "original_status":  "CHECKED",
+                                                    "verification_status":  "LIMIT_CHECK_PASSED",
+                                                    "details":  "Observed expiry is 60 seconds, within the configured 300-second review threshold. Actual credential enforcement was not tested.",
+                                                    "recommendation":  "The observed value meets the configured threshold. This does not prove other credential properties."
+                                                },
+                                                {
+                                                    "test":  "file_restrictions",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "File MIME type or size is missing. Send contentType and fileSize to assess the metadata.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                },
+                                                {
+                                                    "test":  "file_overwrite",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "Overwrite behavior has not been tested. Object-name metadata alone cannot establish overwrite protection.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                },
+                                                {
+                                                    "test":  "access_control",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "Bucket metadata observed: upload-test-bucket. Public visibility, object permissions and unauthorized access have not been independently tested.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                },
+                                                {
+                                                    "test":  "callback_security",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "No callback validation evidence was supplied. Callback authenticity has not been tested.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                },
+                                                {
+                                                    "test":  "authentication",
+                                                    "original_status":  "NEEDS_VERIFICATION",
+                                                    "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                    "details":  "Observed upload method: PUT. Authentication enforcement was not independently tested.",
+                                                    "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                }
+                                            ],
+                                "note":  "Rule-based review only; no LLM reasoning is performed."
+                            },
+    "security_report":  {
+                            "report_title":  "Direct Cloud Upload Security Assessment",
+                            "generated_at":  "2026-12-06T06:34:30.602631+00:00",
+                            "overall_status":  "PRELIMINARY_ASSESSMENT",
+                            "assessment_scope":  "Observed direct-to-cloud upload metadata and rule-based preliminary checks",
+                            "summary":  {
+                                            "planned_tests":  7,
+                                            "processed_checks":  7,
+                                            "reviewed_results":  7,
+                                            "confirmed_vulnerabilities":  0,
+                                            "note":  "Zero confirmed vulnerabilities means none were confirmed by this workflow; it does not prove the absence of vulnerabilities."
+                                        },
+                            "upload_details":  {
+                                                   "method":  "PUT",
+                                                   "host":  "localhost:9000",
+                                                   "bucket":  "upload-test-bucket",
+                                                   "object":  "safe-test-3.txt",
+                                                   "credential_present":  true,
+                                                   "expiry_seconds":  60,
+                                                   "signature_present":  true
+                                               },
+                            "planned_tests":  [
+                                                  {
+                                                      "id":  "V1",
+                                                      "test":  "credential_validity",
+                                                      "priority":  "high",
+                                                      "reason":  "Review temporary upload credential metadata."
+                                                  },
+                                                  {
+                                                      "id":  "V2",
+                                                      "test":  "credential_ttl",
+                                                      "priority":  "high",
+                                                      "reason":  "Review the observed upload credential expiry."
+                                                  },
+                                                  {
+                                                      "id":  "V3",
+                                                      "test":  "file_restrictions",
+                                                      "priority":  "high",
+                                                      "reason":  "Review file type and size restriction metadata."
+                                                  },
+                                                  {
+                                                      "id":  "V4",
+                                                      "test":  "file_overwrite",
+                                                      "priority":  "high",
+                                                      "reason":  "Review object key and overwrite protection evidence."
+                                                  },
+                                                  {
+                                                      "id":  "V5",
+                                                      "test":  "access_control",
+                                                      "priority":  "high",
+                                                      "reason":  "Review cloud bucket and access-control metadata."
+                                                  },
+                                                  {
+                                                      "id":  "V6",
+                                                      "test":  "callback_security",
+                                                      "priority":  "medium",
+                                                      "reason":  "Review callback and upload observation integrity metadata."
+                                                  },
+                                                  {
+                                                      "id":  "AUTH",
+                                                      "test":  "authentication",
+                                                      "priority":  "high",
+                                                      "reason":  "Review the observed upload method and authentication evidence."
+                                                  }
+                                              ],
+                            "check_results":  [
+                                                  {
+                                                      "test":  "credential_validity",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "Credential and signature metadata were observed. Actual credential validity, authorization and expiry were not independently tested.",
+                                                      "id":  "V1",
+                                                      "priority":  "high"
+                                                  },
+                                                  {
+                                                      "test":  "credential_ttl",
+                                                      "status":  "CHECKED",
+                                                      "details":  "Observed expiry is 60 seconds, within the configured 300-second review threshold. Actual credential enforcement was not tested.",
+                                                      "id":  "V2",
+                                                      "priority":  "high"
+                                                  },
+                                                  {
+                                                      "test":  "file_restrictions",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "File MIME type or size is missing. Send contentType and fileSize to assess the metadata.",
+                                                      "id":  "V3",
+                                                      "priority":  "high"
+                                                  },
+                                                  {
+                                                      "test":  "file_overwrite",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "Overwrite behavior has not been tested. Object-name metadata alone cannot establish overwrite protection.",
+                                                      "id":  "V4",
+                                                      "priority":  "high"
+                                                  },
+                                                  {
+                                                      "test":  "access_control",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "Bucket metadata observed: upload-test-bucket. Public visibility, object permissions and unauthorized access have not been independently tested.",
+                                                      "id":  "V5",
+                                                      "priority":  "high"
+                                                  },
+                                                  {
+                                                      "test":  "callback_security",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "No callback validation evidence was supplied. Callback authenticity has not been tested.",
+                                                      "id":  "V6",
+                                                      "priority":  "medium"
+                                                  },
+                                                  {
+                                                      "test":  "authentication",
+                                                      "status":  "NEEDS_VERIFICATION",
+                                                      "details":  "Observed upload method: PUT. Authentication enforcement was not independently tested.",
+                                                      "id":  "AUTH",
+                                                      "priority":  "high"
+                                                  }
+                                              ],
+                            "findings":  [
+                                             {
+                                                 "test_name":  "credential_validity",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "Credential and signature metadata were observed. Actual credential validity, authorization and expiry were not independently tested.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "credential_ttl",
+                                                 "status":  "CHECKED",
+                                                 "details":  "Observed expiry is 60 seconds, within the configured 300-second review threshold. Actual credential enforcement was not tested.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "file_restrictions",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "File MIME type or size is missing. Send contentType and fileSize to assess the metadata.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "file_overwrite",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "Overwrite behavior has not been tested. Object-name metadata alone cannot establish overwrite protection.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "access_control",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "Bucket metadata observed: upload-test-bucket. Public visibility, object permissions and unauthorized access have not been independently tested.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "callback_security",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "No callback validation evidence was supplied. Callback authenticity has not been tested.",
+                                                 "evidence":  {
+
+                                                              }
+                                             },
+                                             {
+                                                 "test_name":  "authentication",
+                                                 "status":  "NEEDS_VERIFICATION",
+                                                 "details":  "Observed upload method: PUT. Authentication enforcement was not independently tested.",
+                                                 "evidence":  {
+
+                                                              }
+                                             }
+                                         ],
+                            "reviewed_results":  [
+                                                     {
+                                                         "test":  "credential_validity",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "Credential and signature metadata were observed. Actual credential validity, authorization and expiry were not independently tested.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     },
+                                                     {
+                                                         "test":  "credential_ttl",
+                                                         "original_status":  "CHECKED",
+                                                         "verification_status":  "LIMIT_CHECK_PASSED",
+                                                         "details":  "Observed expiry is 60 seconds, within the configured 300-second review threshold. Actual credential enforcement was not tested.",
+                                                         "recommendation":  "The observed value meets the configured threshold. This does not prove other credential properties."
+                                                     },
+                                                     {
+                                                         "test":  "file_restrictions",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "File MIME type or size is missing. Send contentType and fileSize to assess the metadata.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     },
+                                                     {
+                                                         "test":  "file_overwrite",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "Overwrite behavior has not been tested. Object-name metadata alone cannot establish overwrite protection.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     },
+                                                     {
+                                                         "test":  "access_control",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "Bucket metadata observed: upload-test-bucket. Public visibility, object permissions and unauthorized access have not been independently tested.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     },
+                                                     {
+                                                         "test":  "callback_security",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "No callback validation evidence was supplied. Callback authenticity has not been tested.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     },
+                                                     {
+                                                         "test":  "authentication",
+                                                         "original_status":  "NEEDS_VERIFICATION",
+                                                         "verification_status":  "NEEDS_INDEPENDENT_VERIFICATION",
+                                                         "details":  "Observed upload method: PUT. Authentication enforcement was not independently tested.",
+                                                         "recommendation":  "Collect additional evidence before making a security conclusion."
+                                                     }
+                                                 ],
+                            "recommendations":  [
+                                                    {
+                                                        "test_name":  "credential_validity",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    },
+                                                    {
+                                                        "test_name":  "file_restrictions",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    },
+                                                    {
+                                                        "test_name":  "file_overwrite",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    },
+                                                    {
+                                                        "test_name":  "access_control",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    },
+                                                    {
+                                                        "test_name":  "callback_security",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    },
+                                                    {
+                                                        "test_name":  "authentication",
+                                                        "recommendation":  "Review the available evidence and perform an independent security verification."
+                                                    }
+                                                ],
+                            "limitations":  [
+                                                "Checks currently rely on observed upload metadata.",
+                                                "Actual bucket and object permissions are not independently verified.",
+                                                "Authentication enforcement has not been independently tested.",
+                                                "File restrictions and overwrite behavior require dedicated tests.",
+                                                "The current Planner and Verification Agents use rule-based logic.",
+                                                "This preliminary report does not certify that the system is secure."
+                                            ]
+                        }
+}
