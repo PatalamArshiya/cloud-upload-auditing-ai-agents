@@ -1,0 +1,30 @@
+{
+    "manifest_version": 3,
+    "name": "Cloud Upload Security Auditor",
+    "version": "1.0.0",
+    "description": "Client-side security auditing extension for direct-to-cloud uploads.",
+
+    "permissions": [
+        "storage",
+        "activeTab",
+        "scripting",
+        "webRequest"
+    ],
+
+    "host_permissions": [
+        "http://127.0.0.1:5500/*",
+        "http://localhost:5500/*",
+        "http://127.0.0.1:8000/*",
+        "http://localhost:8000/*",
+        "http://127.0.0.1:9000/*",
+        "http://localhost:9000/*"
+    ],
+
+    "action": {
+        "default_popup": "popup.html"
+    },
+
+    "background": {
+        "service_worker": "background.js"
+    }
+}
