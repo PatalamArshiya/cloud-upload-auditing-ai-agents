@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Upload Security Dashboard</title>
+<style>
+:root {
+    --bg:#0b1120;
+    --panel:#121c2e;
+    --panel2:#0e1829;
+    --border:#29384e;
+    --text:#e8eef8;
+    --muted:#91a1b9;
+    --accent:#42d6bd;
+    --blue:#6da8ff;
+    --warning:#f3bd63;
+    --danger:#ff7e89;
+}
+* { box-sizing:border-box; }
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",Arial,sans-serif;
+    font-size:14px;
+}
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    padding:18px 5%;
+    background:#0d1525;
+    border-bottom:1px solid var(--border);
+}
+.brand { display:flex; align-items:center; gap:13px; }
+.logo {
+    width:44px;
+    height:44px;
+    display:grid;
+    place-items:center;
+    color:var(--accent);
+    background:#173c43;
+    border:1px solid #27645f;
+    border-radius:12px;
+    font-size:23px;
+}
+h1 { font-size:19px; margin:0 0 5px; }
+h2 { font-size:25px; margin:0 0 8px; }
+h3 { font-size:16px; margin:0 0 7px; }
+h4 { font-size:12px; }
+p { line-height:1.6; }
+.subtitle,.muted { color:var(--muted); }
+.subtitle { font-size:12px; margin:0; }
+.status-pill,.tag {
+    display:inline-block;
+    padding:8px 11px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    color:var(--muted);
+    font-size:12px;
+}
+.status-pill { border-radius:30px; }
+.dot {
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    margin-right:7px;
+    background:var(--warning);
+}
+.dot.online { background:var(--accent); }
+main { width:min(1250px,92%); margin:30px auto; }
+.intro { margin-bottom:23px; }
+.intro p { color:var(--muted); margin-bottom:0; }
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+.stat,.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+}
+.stat { padding:19px; }
+.stat-label { color:var(--muted); font-size:12px; }
+.stat-value { font-size:28px; font-weight:700; margin:13px 0 7px; }
+.stat-note { color:var(--muted); font-size:11px; }
+.blue { color:var(--blue); }
+.accent { color:var(--accent); }
+.warning { color:var(--warning); }
+.columns {
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:18px;
+    margin-bottom:18px;
+}
+.panel { padding:22px; margin-bottom:18px; min-width:0; }
+.panel-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:19px;
+}
+.panel-heading p { margin:0; color:var(--muted); font-size:12px; }
+.dropzone {
+    padding:24px 18px;
+    text-align:center;
+    background:var(--panel2);
+    border:1px dashed #405570;
+    border-radius:12px;
+}
+.upload-icon { font-size:30px; margin-bottom:10px; }
+.dropzone p { color:var(--muted); font-size:12px; }
+input[type="file"] {
+    width:100%;
+    margin:10px 0 17px;
+    color:var(--muted);
+    font-size:12px;
+}
+input[type="file"]::file-selector-button {
+    padding:9px 12px;
+    color:var(--text);
+    background:#18253a;
+    border:1px solid var(--border);
+    border-radius:7px;
+    cursor:pointer;
+}
+button {
+    padding:11px 16px;
+    border:0;
+    border-radius:8px;
+    font:inherit;
+    font-weight:600;
+    cursor:pointer;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+.primary-btn { width:100%; color:#06231f; background:var(--accent); }
+.secondary-btn {
+    color:var(--text);
+    background:#18253a;
+    border:1px solid var(--border);
+}
+#message {
+    font-size:12px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+    margin:14px 0 0;
+    padding:10px;
+    border-radius:8px;
+}
+#message:empty { display:none; }
+#message.info { color:var(--blue); background:#152641; }
+#message.success { color:var(--accent); background:#12302e; }
+#message.error { color:var(--danger); background:#351c2a; }
+.file-info {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:13px;
+    color:var(--muted);
+    font-size:12px;
+    overflow-wrap:anywhere;
+}
+.workflow-item {
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 0;
+    border-bottom:1px solid var(--border);
+}
+.workflow-item:last-child { border-bottom:0; }
+.step-icon {
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    background:#18253a;
+    border:1px solid var(--border);
+    color:var(--muted);
+}
+.step-icon.done {
+    color:var(--accent);
+    background:#14302f;
+    border-color:#27645f;
+}
+.step-content { flex:1; min-width:0; }
+.step-content h4 { margin:3px 0 5px; font-size:13px; }
+.step-content p { color:var(--muted); font-size:12px; margin:0; }
+.step-status { color:var(--muted); font-size:11px; }
+.table-wrap { overflow-x:auto; }
+table {
+    width:100%;
+    border-collapse:collapse;
+    text-align:left;
+    font-size:12px;
+}
+th,td {
+    padding:13px 12px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+th { color:var(--muted); background:#101a2a; font-weight:500; }
+tbody tr:last-child td { border-bottom:0; }
+.empty { text-align:center; padding:24px 12px; color:var(--muted); }
+.badge {
+    display:inline-block;
+    padding:5px 8px;
+    border-radius:6px;
+    color:var(--warning);
+    background:#292b35;
+}
+.report-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px;
+}
+.report-item {
+    min-width:0;
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--panel2);
+}
+.report-item h4 {
+    color:var(--muted);
+    font-size:11px;
+    font-weight:500;
+    margin:0 0 9px;
+}
+.report-item p { margin:0; font-size:13px; overflow-wrap:anywhere; }
+.report-subsection { margin-top:24px; }
+.report-subsection ul { padding-left:22px; line-height:1.8; }
+.notice {
+    padding:13px 15px;
+    margin-top:16px;
+    border:1px solid #65502d;
+    background:#2b251b;
+    border-radius:9px;
+    color:#f3d6a1;
+    font-size:12px;
+    line-height:1.7;
+}
+footer {
+    text-align:center;
+    padding:22px 5%;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+    font-size:11px;
+    line-height:1.8;
+}
+@media(max-width:850px) {
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .columns { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+    main { width:94%; margin-top:20px; }
+    .panel { padding:15px; }
+    .report-grid { grid-template-columns:1fr; }
+    .stat { padding:13px; }
+    .stat-value { font-size:23px; }
+}
+
+/* Dashboard navigation */
+.header-nav {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.header-nav a {
+    color:var(--muted);
+    text-decoration:none;
+    padding:9px 14px;
+    border-radius:8px;
+    font-size:13px;
+    transition:0.2s;
+}
+.header-nav a:hover,
+.header-nav a.active {
+    color:var(--accent);
+    background:#173c43;
+}
+
+/* Clean dashboard layout */
+main {
+    width: min(1500px, 96%);
+    margin: 28px auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+}
+.intro, .stats {
+    grid-column: 1 / -1;
+}
+.intro { margin-bottom: 0; }
+
+.stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 0;
+}
+.stat {
+    padding: 17px;
+    min-width: 0;
+    background: linear-gradient(145deg, #142238, #101b2d);
+}
+.stat-value { font-size: 25px; margin: 10px 0 6px; }
+
+.columns { display: contents; }
+
+.columns > .panel:first-child {
+    grid-column: 1 / 4;
+    grid-row: 3;
+}
+.columns > .panel:nth-child(2) {
+    grid-column: 4 / 8;
+    grid-row: 3;
+}
+main > .panel:has(#security-results) {
+    grid-column: 8 / 13;
+    grid-row: 3;
+}
+main > .panel:has(#verification) {
+    grid-column: 1 / 7;
+}
+main > .panel:has(#report) {
+    grid-column: 1 / -1;
+}
+main > .panel:not(:has(#security-results)):not(:has(#verification)):not(:has(#report)) {
+    grid-column: 1 / -1;
+}
+
+.panel {
+    background: linear-gradient(145deg, #142238, #101b2d);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    margin-bottom: 0;
+    min-width: 0;
+}
+.panel-heading { margin-bottom: 16px; }
+.dropzone { background: #0c1728; border-color: #34516a; }
+.primary-btn { background: linear-gradient(90deg, #36cdb7, #24bca9); }
+th { background: #0e1a2b; }
+.report-item { background: #0d192a; }
+
+.finding-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+.finding-counter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel2);
+}
+.finding-counter span { color: var(--muted); font-size: 12px; }
+.finding-counter strong { font-size: 25px; }
+.finding-counter.danger strong { color: var(--danger); }
+.finding-counter.warning strong { color: var(--warning); }
+.finding-counter.safe strong { color: var(--accent); }
+
+.report-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.report-item { padding: 13px; border-radius: 9px; }
+.report-subsection {
+    padding: 18px;
+    margin-top: 18px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+.report-subsection h3 { color: var(--accent); margin-bottom: 12px; }
+#reportSummary {
+    padding: 12px;
+    background: #142238;
+    border-radius: 8px;
+}
+#downloadButton { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 1050px) {
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro, .stats, main > .panel { grid-column: 1 / -1; }
+    .columns > .panel:first-child,
+    .columns > .panel:nth-child(2),
+    main > .panel:has(#security-results) {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    main { display: block; width: 94%; }
+    .columns { display: block; }
+    .panel { margin-bottom: 16px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .finding-counters { grid-template-columns: 1fr; }
+    header { padding: 15px 4%; }
+    .header-nav { width: 100%; justify-content: center; }
+}
+/* Bottom report cards layout */
+.report-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.report-panel > .panel-heading,
+.report-panel > .report-grid,
+.report-panel > .notice {
+    grid-column: 1 / -1;
+}
+
+.report-panel > .summary-card {
+    grid-column: 1 / 2;
+}
+
+.report-panel > .findings-card {
+    grid-column: 2 / 4;
+}
+
+.report-panel > .recommendations-card {
+    grid-column: 1 / 2;
+}
+
+.report-panel > .report-subsection:not(.summary-card):not(.findings-card):not(.recommendations-card) {
+    grid-column: span 1;
+}
+
+.report-panel .report-subsection {
+    min-width: 0;
+    margin-top: 0;
+    padding: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px;
+    background: rgba(15, 32, 54, 0.72);
+}
+
+@media (max-width: 900px) {
+    .report-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .report-panel > * {
+        grid-column: 1 / -1 !important;
+    }
+}
+
+
+
+
+/* ===== APPROVED BLUE & WHITE DASHBOARD REDESIGN ===== */
+:root {
+    --bg: #f3f7fc;
+    --panel: #ffffff;
+    --panel2: #f7faff;
+    --text: #172b4d;
+    --muted: #71819a;
+    --border: #e1e9f3;
+    --accent: #2563eb;
+    --blue: #1685d8;
+    --warning: #d97706;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: #f3f7fc !important;
+    color: #172b4d !important;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+header {
+    position: relative;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e1e9f3 !important;
+    min-height: 78px;
+    padding: 16px 30px 16px 285px !important;
+    box-shadow: 0 2px 12px rgba(30, 64, 110, .05);
+}
+
+.brand {
+    position: fixed;
+    z-index: 1001;
+    left: 24px;
+    top: 20px;
+    width: 215px;
+}
+
+.logo {
+    color: #ffffff !important;
+    background: linear-gradient(135deg,#2563eb,#1685d8) !important;
+    border: none !important;
+    box-shadow: 0 5px 14px rgba(37,99,235,.2);
+}
+
+.header-nav {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 85px;
+    bottom: 0;
+    width: 250px;
+    padding: 28px 16px;
+    background: #ffffff;
+    border-right: 1px solid #e1e9f3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+}
+
+.header-nav a {
+    color: #64748b !important;
+    padding: 13px 16px !important;
+    border-radius: 9px !important;
+    font-size: 14px !important;
+}
+
+.header-nav a:hover,
+.header-nav a.active {
+    color: #2563eb !important;
+    background: #edf4ff !important;
+    font-weight: 600;
+}
+
+.status-pill {
+    color: #166534 !important;
+    background: #effaf3 !important;
+    border-color: #d5f0df !important;
+}
+
+main {
+    width: auto !important;
+    max-width: none !important;
+    margin: 28px 30px 30px 280px !important;
+    display: block !important;
+}
+
+.intro {
+    margin-bottom: 22px !important;
+}
+
+.intro h2 {
+    color: #172b4d;
+    font-size: 27px;
+}
+
+.intro p { color: #71819a !important; }
+
+.stats {
+    display: grid !important;
+    grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+    gap: 16px !important;
+    margin-bottom: 22px !important;
+}
+
+.stat, .panel {
+    background: #ffffff !important;
+    border: 1px solid #e1e9f3 !important;
+    border-radius: 13px !important;
+    box-shadow: 0 3px 14px rgba(30,64,110,.045);
+}
+
+.stat {
+    padding: 20px !important;
+}
+
+.stat-label {
+    color: #71819a !important;
+    font-weight: 500;
+}
+
+.stat-value {
+    color: #1d4ed8;
+    font-size: 27px !important;
+}
+
+.columns {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 18px !important;
+    margin-bottom: 20px !important;
+}
+
+.panel {
+    padding: 22px !important;
+    margin-bottom: 19px !important;
+    min-width: 0;
+}
+
+.panel-heading {
+    border-bottom: 1px solid #edf1f7;
+    padding-bottom: 14px;
+}
+
+.panel-heading h3 { color: #1e3a5f; }
+.panel-heading p { color: #71819a !important; }
+
+.tag {
+    color: #2563eb !important;
+    background: #eff6ff !important;
+    border-color: #dbeafe !important;
+}
+
+.dropzone {
+    background: #f7faff !important;
+    border: 1px dashed #9bbbe9 !important;
+    border-radius: 12px !important;
+}
+
+.dropzone p, .muted, .subtitle { color: #71819a !important; }
+
+.primary-btn {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #2563eb !important;
+    border-radius: 8px !important;
+}
+
+.secondary-btn {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+    border: 1px solid #dbeafe !important;
+}
+
+.workflow-item {
+    background: #f8faff !important;
+    border: 1px solid #e5edf8 !important;
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 10px;
+}
+
+.step-icon {
+    background: #eaf2ff !important;
+    color: #2563eb !important;
+}
+
+.table-wrap {
+    border: 1px solid #e6edf5;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+table {
+    background: #ffffff;
+    color: #243b5a;
+}
+
+th {
+    background: #f1f6fd !important;
+    color: #526783 !important;
+}
+
+td { border-color: #edf1f7 !important; }
+
+.badge {
+    border-radius: 20px;
+}
+
+.file-info {
+    color: #526783 !important;
+    background: #f7faff !important;
+    border: 1px solid #e1e9f3 !important;
+}
+
+.report-panel .report-subsection {
+    background: #f8faff !important;
+    border: 1px solid #e1e9f3 !important;
+}
+
+footer {
+    margin-left: 250px;
+    color: #71819a;
+}
+
+input, select, textarea {
+    color: #172b4d;
+}
+
+@media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+
+@media (max-width: 760px) {
+    header {
+        padding: 15px !important;
+        display: flex;
+    }
+
+    .brand {
+        position: static;
+        width: auto;
+    }
+
+    .header-nav {
+        position: static;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px;
+        border: 0;
+    }
+
+    .header-nav a { white-space: nowrap; }
+
+    main {
+        margin: 18px 12px !important;
+    }
+
+    .stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    .columns { grid-template-columns: 1fr !important; }
+    footer { margin-left: 0; }
+}
+
+@media (max-width: 420px) {
+    .stats { grid-template-columns: 1fr !important; }
+}
+
+
+.dashboard-heading {
+    position: absolute;
+    left: 285px;
+    top: 12px;
+    max-width: calc(100% - 590px);
+}
+.dashboard-heading h1 {
+    color: #17345e;
+    font-size: 19px;
+    margin: 0 0 5px;
+}
+.dashboard-heading p {
+    color: #71819a;
+    font-size: 12px;
+    margin: 0;
+}
+@media (max-width: 760px) {
+    .dashboard-heading {
+        position: static;
+        max-width: 100%;
+        order: 3;
+    }
+}
+
+
+/* Professional security overview cards */
+.stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+}
+
+.stat {
+    position: relative;
+    min-height: 135px;
+    padding: 22px !important;
+    border: 1px solid #e2eaf5 !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,#ffffff,#f8fbff) !important;
+    box-shadow: 0 4px 15px rgba(37,99,235,.055);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(37,99,235,.10);
+}
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+.stat-value {
+    font-size: 30px !important;
+    font-weight: 750;
+    margin: 16px 0 8px !important;
+    color: #2563eb;
+}
+
+.stat-note {
+    font-size: 11px;
+    color: #8291a7 !important;
+}
+
+@media(max-width:1100px) {
+    .stats { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+
+@media(max-width:600px) {
+    .stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+
+
+/* Security workflow visual upgrade */
+.workflow-item {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px;
+    margin:12px 0;
+    border:1px solid #e2eaf5;
+    border-radius:12px;
+    background:linear-gradient(110deg,#ffffff,#f5f9ff);
+    transition:transform .2s,box-shadow .2s;
+}
+.workflow-item:hover {
+    transform:translateX(3px);
+    box-shadow:0 5px 16px rgba(37,99,235,.08);
+}
+.step-icon {
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:#e8f1ff;
+    color:#2563eb;
+    font-weight:800;
+}
+.step-content {flex:1;min-width:0}
+.step-content h4 {margin:0 0 5px;color:#18345c;font-size:14px}
+.step-content p {margin:0;color:#71819a;font-size:12px;line-height:1.5}
+.step-status {
+    color:#64748b;
+    font-size:11px;
+    font-weight:700;
+}
+.cloud-storage-step {border-style:dashed;background:#f8fbff}
+
+
+/* V1-V6 security results table */
+#activeTestResultsBody tr {
+    transition:background .18s ease;
+}
+#activeTestResultsBody tr:hover {
+    background:#f1f7ff;
+}
+#activeTestResultsBody td {
+    padding:15px 13px;
+    border-bottom:1px solid #e8eef6;
+    color:#40536f;
+    font-size:13px;
+    vertical-align:middle;
+}
+#activeTestResultsBody td:first-child {
+    color:#2563eb;
+    font-weight:800;
+    white-space:nowrap;
+}
+#activeTestResultsBody td:nth-child(2) {
+    color:#18345c;
+    font-weight:650;
+}
+#activeTestResultsBody td:nth-child(3) {
+    font-weight:750;
+    white-space:nowrap;
+}
+#activeTestResultsBody td:last-child {
+    color:#71819a;
+    font-size:12px;
+    line-height:1.5;
+}
+.table-wrap {
+    border:1px solid #e2eaf5;
+    border-radius:12px;
+    overflow-x:auto;
+    background:#fff;
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+thead th {
+    padding:14px 13px;
+    background:#f2f7fd;
+    color:#526782;
+    font-size:11px;
+    font-weight:800;
+    text-align:left;
+    text-transform:uppercase;
+    letter-spacing:.45px;
+    white-space:nowrap;
+}
+@media(max-width:760px) {
+    #activeTestResultsBody td {padding:12px 10px}
+    thead th {padding:12px 10px}
+}
+
+
+/* Findings and evidence presentation */
+.findings-card, .recommendations-card, .summary-card {
+    background:linear-gradient(145deg,#ffffff,#f7faff)!important;
+    border:1px solid #e1eaf5!important;
+    border-radius:14px!important;
+    padding:22px!important;
+    box-shadow:0 4px 16px rgba(37,99,235,.045);
+}
+.findings-card h3, .recommendations-card h3, .summary-card h3 {
+    color:#18345c;
+}
+#reportFindingsBody td {
+    padding:14px 12px;
+    color:#40536f;
+    font-size:13px;
+    border-bottom:1px solid #e8eef6;
+    line-height:1.5;
+}
+#reportFindingsBody tr:hover {
+    background:#f1f7ff;
+}
+#reportFindingsBody td:first-child {
+    color:#2563eb;
+    font-weight:750;
+}
+
+
+/* AI Agent panels */
+.panel {
+    border:1px solid #e1eaf5;
+    border-radius:15px;
+    box-shadow:0 5px 18px rgba(37,99,235,.045);
+}
+.panel-heading {
+    padding-bottom:14px;
+    border-bottom:1px solid #edf2f8;
+    margin-bottom:17px;
+}
+.panel-heading h3 {
+    color:#18345c;
+    font-weight:750;
+}
+.panel-heading p {
+    color:#71819a;
+    font-size:12px;
+}
+.workflow-item:nth-of-type(2) .step-icon,
+.workflow-item:nth-of-type(4) .step-icon {
+    background:#e8f1ff;
+    color:#1d65d8;
+}
+#workflowTag, #activeResultCountTag {
+    border:1px solid #d9e7fa;
+    background:#edf5ff;
+    color:#2563eb;
+    border-radius:20px;
+    padding:6px 11px;
+    font-weight:700;
+    font-size:11px;
+}
+
+
+/* Security report presentation */
+.report-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+}
+.report-panel {
+    background:#fff;
+    border:1px solid #e1eaf5;
+    border-radius:14px;
+    padding:20px;
+    box-shadow:0 4px 15px rgba(37,99,235,.045);
+}
+.report-panel h3 {
+    color:#18345c;
+    margin-top:0;
+}
+.report-panel p, .report-panel li {
+    color:#5e718c;
+    font-size:13px;
+    line-height:1.65;
+}
+.report-panel button, .report-panel a {
+    border-radius:9px;
+}
+.recommendations-card li {
+    margin:9px 0;
+}
+.summary-card {
+    border-left:4px solid #2563eb!important;
+}
+.findings-card {
+    border-left:4px solid #d97706!important;
+}
+@media(max-width:760px) {
+    .report-grid {grid-template-columns:1fr}
+}
+
+
+/* FINAL REFERENCE DESIGN - DARK CYBERSECURITY DASHBOARD */
+:root {
+ --bg:#070d19;
+ --surface:#0d1728;
+ --surface2:#10243b;
+ --border:#203b55;
+ --text:#e8f3ff;
+ --muted:#91a9c2;
+ --cyan:#21d4d0;
+ --blue:#168bd5;
+ --green:#24d6a0;
+ --red:#ff627b;
+ --amber:#ffbd59;
+}
+* {box-sizing:border-box}
+body {
+ background:radial-gradient(ellipse at 50% 0%,#102a45 0%,#080f1c 55%,#060b14 100%)!important;
+ color:var(--text)!important;
+ font-family:Inter,"Segoe UI",Arial,sans-serif!important;
+}
+header {
+ background:#091321!important;
+ border-bottom:1px solid #1b344c!important;
+ padding:15px 28px!important;
+ min-height:76px;
+}
+.brand {position:static!important;width:auto!important}
+.brand h1 {color:#f2f8ff!important;font-size:17px!important}
+.brand .subtitle {color:#8da9c2!important}
+.logo {
+ background:linear-gradient(145deg,#087eaa,#19cbbd)!important;
+ color:white!important;
+}
+.header-nav {
+ position:static!important;
+ width:auto!important;
+ height:auto!important;
+ background:transparent!important;
+ border:0!important;
+ display:flex!important;
+ flex-direction:row!important;
+ gap:8px!important;
+ margin:0 auto!important;
+}
+.header-nav a {
+ color:#9bb2c9!important;
+ padding:10px 13px!important;
+ border-radius:8px!important;
+ font-size:12px!important;
+}
+.header-nav a.active,.header-nav a:hover {
+ color:#39e2d5!important;
+ background:#102b42!important;
+}
+.dashboard-heading {display:none!important}
+.status-pill {
+ background:#10283a!important;
+ border:1px solid #1c5b62!important;
+ color:#55dfbd!important;
+}
+main {
+ width:auto!important;
+ max-width:1600px!important;
+ margin:22px auto!important;
+ padding:0 22px!important;
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ gap:15px!important;
+ align-items:stretch;
+}
+main > .intro {grid-column:1/-1}
+main > .intro h2 {
+ color:#f1f8ff!important;
+ font-size:25px!important;
+ margin-bottom:5px;
+}
+main > .intro p {color:#8da9c2!important}
+main > .stats {
+ grid-column:1/-1;
+ display:grid!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:12px!important;
+}
+.stat,.panel,.report-panel,.report-subsection {
+ background:linear-gradient(145deg,#101f32,#0b1728)!important;
+ border:1px solid #24445e!important;
+ border-radius:12px!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.22)!important;
+ color:var(--text)!important;
+}
+.stat {padding:17px!important;min-height:112px}
+.stat-label {color:#9ab5ce!important;font-size:12px!important}
+.stat-value {font-size:27px!important;color:#36d6d0!important}
+.stat-note {color:#7894ae!important;font-size:11px!important}
+main > .columns {display:contents!important}
+main > .columns > .panel:first-child {
+ grid-column:span 4;
+}
+main > .columns > .panel:nth-child(2) {
+ grid-column:span 4;
+}
+main > section:nth-of-type(4),
+main > section:nth-of-type(5) {
+ grid-column:span 4;
+}
+main > section:nth-of-type(6) {
+ grid-column:span 4;
+}
+main > section:nth-of-type(7) {
+ grid-column:span 6;
+}
+main > section:nth-of-type(8) {
+ grid-column:1/-1;
+}
+.panel {padding:17px!important}
+.panel-heading {
+ border-bottom:1px solid #203a52!important;
+ padding-bottom:12px!important;
+ margin-bottom:14px!important;
+}
+.panel-heading h3,.report-panel h3,.report-subsection h3 {
+ color:#eaf5ff!important;
+ font-size:16px!important;
+}
+.panel-heading p,.muted {
+ color:#8ba5bd!important;
+}
+.tag,.status-pill {
+ border-radius:20px!important;
+}
+.tag {
+ color:#45dfd1!important;
+ background:#103044!important;
+ border:1px solid #20566a!important;
+}
+.dropzone {
+ background:#0a1a2b!important;
+ border:1px dashed #1caeb8!important;
+ border-radius:10px!important;
+}
+.dropzone h3 {color:#eaf7ff!important}
+.dropzone p,.file-info {color:#91abc3!important}
+input,select,textarea {
+ background:#091727!important;
+ color:#e8f4ff!important;
+ border:1px solid #29465e!important;
+}
+button.primary-btn,.primary-btn {
+ background:linear-gradient(90deg,#087eae,#16c8b9)!important;
+ color:#031925!important;
+ border:0!important;
+ font-weight:750!important;
+ border-radius:8px!important;
+}
+.secondary-btn {
+ background:#102b42!important;
+ color:#45ded2!important;
+ border:1px solid #247083!important;
+}
+.workflow-item {
+ background:#0d2033!important;
+ border:1px solid #21445c!important;
+ border-radius:9px!important;
+}
+.step-icon {
+ background:#103b4a!important;
+ color:#42e1d0!important;
+}
+.step-content h4 {color:#eaf5ff!important}
+.step-content p,.step-status {color:#8ca9c2!important}
+.table-wrap {
+ background:#0b1929!important;
+ border:1px solid #203c55!important;
+ border-radius:9px!important;
+}
+table {color:#e4f1ff!important}
+thead th {
+ background:#142a40!important;
+ color:#83b7d3!important;
+ border-bottom:1px solid #31516b!important;
+}
+td {
+ color:#c6d8e8!important;
+ border-bottom:1px solid #1c344b!important;
+}
+tbody tr:hover {background:#122a40!important}
+.badge,.finding-counter {
+ border-radius:8px!important;
+}
+.report-grid {gap:14px!important}
+.report-subsection {padding:17px!important}
+footer {color:#7894ad!important}
+@media(max-width:1050px) {
+ main {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ main > .stats {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ main > .columns > .panel:first-child,
+ main > .columns > .panel:nth-child(2),
+ main > section:nth-of-type(4),
+ main > section:nth-of-type(5),
+ main > section:nth-of-type(6),
+ main > section:nth-of-type(7) {grid-column:span 3}
+}
+@media(max-width:700px) {
+ header {flex-wrap:wrap}
+ .header-nav {flex-wrap:wrap!important}
+ main {display:block!important;margin:12px auto!important;padding:0 12px!important}
+ main > * {margin-bottom:14px!important}
+ main > .stats {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ main > .columns {display:block!important}
+}
+
+
+/* FINAL ONE-SCREEN REFERENCE LAYOUT */
+html,body {margin:0!important;min-height:100%!important}
+body {overflow-x:hidden!important}
+header {
+ min-height:64px!important;
+ padding:9px 22px!important;
+}
+.brand h1 {font-size:15px!important}
+.brand .subtitle {font-size:10px!important}
+.header-nav a {padding:8px 10px!important;font-size:11px!important}
+main {
+ max-width:1600px!important;
+ width:100%!important;
+ margin:0 auto!important;
+ padding:13px 18px 10px!important;
+ display:grid!important;
+ grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ grid-auto-rows:min-content!important;
+ gap:11px!important;
+}
+main > .intro {grid-column:1/-1!important;margin:0!important}
+main > .intro h2 {font-size:21px!important;margin:0 0 3px!important}
+main > .intro p {font-size:11px!important;margin:0!important}
+main > .stats {
+ grid-column:1/-1!important;
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:10px!important;
+ margin:0!important;
+}
+.stat {min-height:84px!important;padding:12px 14px!important}
+.stat-value {font-size:23px!important;margin:8px 0 3px!important}
+.stat-note {font-size:10px!important}
+main > .columns {display:contents!important}
+main > .columns > .panel:first-child {
+ grid-column:1/span 4!important;
+ grid-row:auto!important;
+ min-height:270px!important;
+}
+main > .columns > .panel:nth-child(2) {
+ grid-column:5/span 4!important;
+ grid-row:auto!important;
+ min-height:270px!important;
+}
+main > section:nth-of-type(4),
+main > section:nth-of-type(5),
+main > section:nth-of-type(7) {
+ display:none!important;
+}
+main > section:nth-of-type(6) {
+ grid-column:9/span 4!important;
+ grid-row:auto!important;
+ min-width:0!important;
+}
+main > section:nth-of-type(8) {
+ display:contents!important;
+}
+main > section:nth-of-type(8) > .panel-heading {
+ grid-column:9/span 4!important;
+ grid-row:auto!important;
+ align-self:stretch!important;
+ margin:0!important;
+ padding:14px!important;
+ background:linear-gradient(145deg,#101f32,#0b1728)!important;
+ border:1px solid #24445e!important;
+ border-radius:12px!important;
+}
+main > section:nth-of-type(8) > .report-grid,
+main > section:nth-of-type(8) > .recommendations-card,
+main > section:nth-of-type(8) > .report-subsection:not(.summary-card):not(.findings-card),
+main > section:nth-of-type(8) > .notice {
+ display:none!important;
+}
+main > section:nth-of-type(8) > .findings-card {
+ grid-column:1/span 4!important;
+ grid-row:auto!important;
+ margin:0!important;
+ min-width:0!important;
+}
+main > section:nth-of-type(8) > .summary-card {
+ grid-column:5/span 4!important;
+ grid-row:auto!important;
+ margin:0!important;
+ min-width:0!important;
+}
+main > section:nth-of-type(8) > .panel-heading h3 {
+ font-size:15px!important;
+}
+.panel {padding:13px!important}
+.panel-heading {padding-bottom:9px!important;margin-bottom:10px!important}
+.panel-heading h3 {font-size:14px!important}
+.panel-heading p {font-size:10px!important}
+.workflow-item {padding:9px!important;margin:7px 0!important;gap:9px!important}
+.step-icon {width:29px!important;height:29px!important;flex-basis:29px!important}
+.step-content h4 {font-size:11px!important}
+.step-content p {font-size:9px!important}
+.step-status {font-size:9px!important}
+.dropzone {padding:13px!important}
+.dropzone h3 {font-size:13px!important}
+.dropzone p {font-size:10px!important}
+#activeTestResultsBody td,
+#testResultsBody td,
+#plannedTestsBody td,
+#verificationBody td,
+#reportFindingsBody td,
+#reportReviewBody td {
+ background:#0b1929!important;
+ color:#d8e9f7!important;
+ border-bottom:1px solid #203c55!important;
+ font-size:10px!important;
+ padding:8px 7px!important;
+}
+thead th {font-size:9px!important;padding:9px 7px!important}
+.table-wrap {overflow-x:auto!important}
+.finding-counters {gap:7px!important}
+.finding-counter {padding:9px!important;background:#10243a!important}
+.finding-counter span {font-size:9px!important}
+.finding-counter strong {font-size:19px!important}
+.summary-card p {font-size:11px!important;line-height:1.5!important}
+.report-panel > .panel-heading .secondary-btn {font-size:11px!important}
+footer {display:none!important}
+@media(min-width:1200px) and (max-height:950px) {
+ main {gap:9px!important;padding-top:10px!important}
+ main > .columns > .panel:first-child,
+ main > .columns > .panel:nth-child(2) {min-height:245px!important}
+}
+@media(max-width:1100px) {
+ main {display:block!important;padding:12px!important}
+ main > * {margin-bottom:12px!important}
+ main > .columns {display:block!important}
+ main > section:nth-of-type(4),
+ main > section:nth-of-type(5),
+ main > section:nth-of-type(7) {display:block!important}
+ main > section:nth-of-type(8) {display:block!important}
+ main > section:nth-of-type(8) > * {display:block!important;margin-bottom:10px!important}
+ header {flex-wrap:wrap!important}
+ .header-nav {flex-wrap:wrap!important}
+}
+
+
+/* FINAL SCREEN-FIT CORRECTIONS */
+main > section:nth-of-type(8) > .panel-heading,
+main > section:nth-of-type(8) > .summary-card,
+main > section:nth-of-type(8) > .findings-card {
+    grid-row:4!important;
+    align-self:stretch!important;
+    min-width:0!important;
+    margin:0!important;
+}
+main > section:nth-of-type(8) > .panel-heading {
+    grid-column:9/span 4!important;
+    min-height:120px!important;
+}
+main > section:nth-of-type(8) > .summary-card {
+    grid-column:5/span 4!important;
+    min-height:120px!important;
+}
+main > section:nth-of-type(8) > .findings-card {
+    grid-column:1/span 4!important;
+    min-height:120px!important;
+}
+main > section:nth-of-type(8) > .findings-card .table-wrap {
+    display:none!important;
+}
+.findings-card,.summary-card {
+    background:linear-gradient(145deg,#101f32,#0b1728)!important;
+    border:1px solid #24445e!important;
+    color:#e8f3ff!important;
+}
+.findings-card h3,.summary-card h3 {
+    color:#e8f3ff!important;
+}
+.finding-counter {
+    background:#10243a!important;
+    border:1px solid #24445e!important;
+}
+.finding-counter span {color:#a8c0d6!important}
+.summary-card p {
+    background:transparent!important;
+    color:#b8ccdf!important;
+}
+.cloud-storage-step {display:none!important}
+.workflow-item {
+    padding:7px 9px!important;
+    margin:5px 0!important;
+}
+.step-content p {font-size:9px!important}
+main > .columns > .panel:first-child,
+main > .columns > .panel:nth-child(2) {
+    min-height:0!important;
+}
+.dropzone {padding:10px!important}
+.file-info {font-size:10px!important}
+.report-panel > .panel-heading {
+    min-height:120px!important;
+}
+@media(min-width:1101px) and (max-height:850px) {
+ header {min-height:58px!important;padding:7px 18px!important}
+ main {padding:8px 16px!important;gap:8px!important}
+ main > .intro h2 {font-size:19px!important}
+ main > .stats .stat {min-height:75px!important;padding:9px 12px!important}
+ main > .columns > .panel:first-child,
+ main > .columns > .panel:nth-child(2),
+ main > section:nth-of-type(6) {min-height:0!important}
+ .workflow-item {padding:5px 8px!important;margin:4px 0!important}
+ .step-content p {display:none!important}
+ .dropzone {padding:7px!important}
+ .upload-icon {font-size:22px!important}
+ main > section:nth-of-type(8) > .panel-heading,
+ main > section:nth-of-type(8) > .summary-card,
+ main > section:nth-of-type(8) > .findings-card {min-height:95px!important}
+}
+
+
+/* Reference logo and dark bottom report cards */
+.reference-logo {
+ position:relative!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ font-size:25px!important;
+ color:#e9ffff!important;
+ background:linear-gradient(145deg,#073e68,#087c91)!important;
+}
+.reference-logo span {line-height:1}
+.reference-logo b {
+ position:absolute;
+ right:3px;
+ bottom:1px;
+ display:grid;
+ place-items:center;
+ width:15px;
+ height:15px;
+ border-radius:50%;
+ background:#19c77a;
+ color:#062b24;
+ font-size:10px;
+ border:1px solid #082b3c;
+}
+.findings-card,.summary-card,
+.report-panel .report-subsection {
+ background:linear-gradient(145deg,#102d49,#10243b)!important;
+ border:1px solid #285777!important;
+ color:#eaf5ff!important;
+}
+.findings-card h3,.summary-card h3,
+.report-panel .report-subsection h3 {
+ color:#eaf5ff!important;
+}
+.findings-card p,.summary-card p,
+.findings-card li,.summary-card li {
+ color:#b6cde0!important;
+}
+.finding-counter.danger {background:#332239!important;border-color:#74445b!important}
+.finding-counter.warning {background:#3b3021!important;border-color:#80613a!important}
+.finding-counter.safe {background:#123c3a!important;border-color:#247c70!important}
+.finding-counter span {color:#d3e3ef!important}
+.summary-card {border-left:3px solid #20d4d0!important}
+.findings-card {border-left:3px solid #20b8d0!important}
+.report-panel {background:#0d1c2d!important}
+.report-panel .panel-heading h3 {color:#f0f8ff!important}
+
+
+/* FINAL VIEWPORT FIT */
+header {
+ min-height:60px!important;
+ height:60px!important;
+ padding:7px 20px!important;
+}
+.logo {
+ width:42px!important;
+ height:42px!important;
+}
+.brand h1 {font-size:14px!important}
+.brand .subtitle {font-size:9px!important}
+.header-nav a {padding:7px 9px!important;font-size:10px!important}
+main {
+ padding:8px 16px!important;
+ gap:8px!important;
+}
+main > .intro h2 {font-size:19px!important}
+main > .intro p {font-size:10px!important}
+main > .stats .stat {
+ min-height:72px!important;
+ padding:8px 12px!important;
+}
+.stat-value {font-size:21px!important;margin:5px 0 2px!important}
+.stat-note {font-size:9px!important}
+main > .columns > .panel:first-child,
+main > .columns > .panel:nth-child(2),
+main > section:nth-of-type(6) {
+ height:255px!important;
+ min-height:255px!important;
+ overflow:hidden!important;
+}
+.panel {padding:11px!important}
+.panel-heading {margin-bottom:7px!important;padding-bottom:7px!important}
+.panel-heading h3 {font-size:13px!important}
+.panel-heading p {font-size:9px!important}
+.dropzone {padding:7px!important}
+.dropzone h3 {font-size:12px!important;margin:5px 0!important}
+.dropzone p {font-size:9px!important;margin:4px 0!important}
+.upload-icon {font-size:20px!important}
+#apiKeyInput {margin:4px 0!important;padding:6px 8px!important}
+#fileInput {padding:5px!important;font-size:10px!important}
+.primary-btn {padding:9px!important}
+.file-info {
+ background:transparent!important;
+ color:#9bb6cc!important;
+ border:0!important;
+ padding:3px 0!important;
+ font-size:9px!important;
+}
+#fileName,#fileSize {
+ background:transparent!important;
+ color:#a8bfd2!important;
+}
+.workflow-item {padding:5px 8px!important;margin:4px 0!important}
+.step-icon {width:26px!important;height:26px!important;flex-basis:26px!important}
+.step-content h4 {font-size:10px!important}
+.step-content p {font-size:8px!important}
+.step-status {font-size:8px!important}
+#activeTestResultsBody td {padding:7px 5px!important;font-size:9px!important}
+thead th {padding:7px 5px!important;font-size:8px!important}
+main > section:nth-of-type(8) > .panel-heading,
+main > section:nth-of-type(8) > .summary-card,
+main > section:nth-of-type(8) > .findings-card {
+ height:115px!important;
+ min-height:115px!important;
+ overflow:hidden!important;
+ padding:10px!important;
+}
+.finding-counter {padding:7px!important}
+.finding-counter span {font-size:8px!important}
+.finding-counter strong {font-size:17px!important}
+.summary-card p {font-size:10px!important}
+.report-panel > .panel-heading {height:100%!important}
+.report-panel > .panel-heading p {font-size:9px!important}
+footer {display:none!important}
+@media(min-width:1101px) and (max-height:950px) {
+ main > .columns > .panel:first-child,
+ main > .columns > .panel:nth-child(2),
+ main > section:nth-of-type(6) {
+  height:235px!important;
+  min-height:235px!important;
+ }
+ main > section:nth-of-type(8) > .panel-heading,
+ main > section:nth-of-type(8) > .summary-card,
+ main > section:nth-of-type(8) > .findings-card {
+  height:105px!important;
+  min-height:105px!important;
+ }
+}
+
+
+/* RESTORE READABLE PROFESSIONAL DASHBOARD SIZE */
+header {
+ height:72px!important;
+ min-height:72px!important;
+ padding:10px 22px!important;
+}
+.brand h1 {font-size:17px!important}
+.brand .subtitle {font-size:11px!important}
+.logo {width:46px!important;height:46px!important}
+.header-nav a {font-size:12px!important;padding:9px 12px!important}
+
+main {padding:12px 20px!important;gap:11px!important}
+main > .intro h2 {font-size:23px!important}
+main > .intro p {font-size:12px!important}
+
+main > .stats .stat {
+ min-height:94px!important;
+ padding:13px 15px!important;
+}
+.stat-label {font-size:12px!important}
+.stat-value {font-size:27px!important;margin:8px 0 5px!important}
+.stat-note {font-size:11px!important}
+
+main > .columns > .panel:first-child,
+main > .columns > .panel:nth-child(2),
+main > section:nth-of-type(6) {
+ height:290px!important;
+ min-height:290px!important;
+ padding:15px!important;
+}
+.panel-heading h3 {font-size:15px!important}
+.panel-heading p {font-size:11px!important}
+
+.dropzone {padding:12px!important}
+.dropzone h3 {font-size:15px!important;margin:8px 0!important}
+.dropzone p {font-size:11px!important;margin:7px 0!important}
+.upload-icon {font-size:25px!important}
+#apiKeyInput {padding:9px!important;font-size:12px!important}
+#fileInput {padding:8px!important;font-size:12px!important}
+.primary-btn {padding:12px!important;font-size:13px!important}
+.file-info {font-size:11px!important}
+
+.workflow-item {padding:8px 10px!important;margin:6px 0!important;gap:10px!important}
+.step-icon {width:31px!important;height:31px!important;flex-basis:31px!important}
+.step-content h4 {font-size:12px!important}
+.step-content p {display:block!important;font-size:10px!important}
+.step-status {font-size:10px!important}
+
+thead th {font-size:10px!important;padding:10px 8px!important}
+#activeTestResultsBody td {font-size:11px!important;padding:10px 8px!important}
+
+main > section:nth-of-type(8) > .panel-heading,
+main > section:nth-of-type(8) > .summary-card,
+main > section:nth-of-type(8) > .findings-card {
+ height:135px!important;
+ min-height:135px!important;
+ padding:14px!important;
+}
+.findings-card h3,.summary-card h3 {font-size:16px!important}
+.finding-counter {padding:10px!important}
+.finding-counter span {font-size:10px!important}
+.finding-counter strong {font-size:21px!important}
+.summary-card p {font-size:12px!important;line-height:1.5!important}
+
+@media(min-width:1101px) and (max-height:950px) {
+ main {gap:9px!important;padding:10px 18px!important}
+ main > .columns > .panel:first-child,
+ main > .columns > .panel:nth-child(2),
+ main > section:nth-of-type(6) {
+  height:270px!important;
+  min-height:270px!important;
+ }
+ main > section:nth-of-type(8) > .panel-heading,
+ main > section:nth-of-type(8) > .summary-card,
+ main > section:nth-of-type(8) > .findings-card {
+  height:125px!important;
+  min-height:125px!important;
+ }
+}
+
+
+
+/* V1-V6 TABLE - SAFE RESTORED LAYOUT */
+main > section:nth-of-type(6) .table-wrap {
+    max-height:220px!important;
+    overflow:auto!important;
+}
+main > section:nth-of-type(6) table {
+    width:100%!important;
+    table-layout:auto!important;
+    border-collapse:collapse!important;
+}
+main > section:nth-of-type(6) th,
+main > section:nth-of-type(6) td {
+    display:table-cell!important;
+    padding:8px 7px!important;
+    font-size:10px!important;
+    line-height:1.4!important;
+    vertical-align:middle!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    overflow-wrap:break-word!important;
+}
+main > section:nth-of-type(6) tbody tr {
+    height:auto!important;
+}
+
+
+/* SECURITY WORKFLOW - SHOW ALL FIVE AGENT STAGES */
+main > .columns > .panel:nth-child(2) {
+    height:320px!important;
+    min-height:320px!important;
+    overflow:visible!important;
+}
+main > .columns > .panel:nth-child(2) .workflow-item {
+    display:flex!important;
+    min-height:47px!important;
+    height:auto!important;
+    padding:7px 9px!important;
+    margin:5px 0!important;
+}
+main > .columns > .panel:nth-child(2) .step-content {
+    min-width:0!important;
+}
+main > .columns > .panel:nth-child(2) .step-content h4 {
+    font-size:12px!important;
+    margin:0 0 3px!important;
+}
+main > .columns > .panel:nth-child(2) .step-content p {
+    display:block!important;
+    font-size:10px!important;
+    line-height:1.3!important;
+    margin:0!important;
+}
+main > .columns > .panel:nth-child(2) .step-icon {
+    width:30px!important;
+    height:30px!important;
+    flex:0 0 30px!important;
+}
+main > .columns > .panel:nth-child(2) .step-status {
+    white-space:nowrap!important;
+    font-size:9px!important;
+}
+
+
+/* SECURITY WORKFLOW - INDEPENDENT SCROLL */
+main > .columns > .panel:nth-child(2) {
+    height:290px!important;
+    min-height:290px!important;
+    overflow:hidden!important;
+}
+main > .columns > .panel:nth-child(2) .workflow-item {
+    display:flex!important;
+    min-height:58px!important;
+    margin:6px 0!important;
+}
+main > .columns > .panel:nth-child(2) {
+    display:flex!important;
+    flex-direction:column!important;
+}
+main > .columns > .panel:nth-child(2) .workflow-item:first-of-type {
+    margin-top:5px!important;
+}
+main > .columns > .panel:nth-child(2) .workflow-item {
+    flex-shrink:0!important;
+}
+main > .columns > .panel:nth-child(2) {
+    position:relative!important;
+}
+main > .columns > .panel:nth-child(2) .panel-heading {
+    flex-shrink:0!important;
+}
+
+main > .columns > .panel:nth-child(2) {
+    overflow-y:auto!important;
+    scrollbar-width:thin;
+    scrollbar-color:#287b98 #10243a;
+}
+main > .columns > .panel:nth-child(2)::-webkit-scrollbar {
+    width:7px;
+}
+main > .columns > .panel:nth-child(2)::-webkit-scrollbar-thumb {
+    background:#287b98;
+    border-radius:8px;
+}
+
+
+/* V1-V6 table: independent vertical scrolling */
+section.panel:has(#activeTestResultsBody) {
+    min-width: 0;
+    height: 100%;
+}
+section.panel:has(#activeTestResultsBody) .table-wrap {
+    max-height: 310px;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    background: #0b1728 !important;
+    border: 1px solid #263f5b !important;
+    scrollbar-width: thin;
+    scrollbar-color: #287c91 #0b1728;
+}
+section.panel:has(#activeTestResultsBody) table {
+    width: 100%;
+    min-width: 570px;
+    table-layout: fixed;
+    background: #0b1728 !important;
+}
+section.panel:has(#activeTestResultsBody) th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #18304a !important;
+    color: #8bd9e5 !important;
+}
+#activeTestResultsBody td {
+    background: #0e1d30 !important;
+    color: #dce8f5 !important;
+    overflow-wrap: anywhere;
+    padding: 12px 9px !important;
+    line-height: 1.45;
+}
+#activeTestResultsBody tr:hover td {
+    background: #142943 !important;
+}
+
+
+/* KPI icon styling */
+.stat-label {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:12px!important;
+    font-weight:600!important;
+}
+.stat-label span {
+    display:inline-flex;
+    width:29px;
+    height:29px;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px;
+    background:#173b52;
+    color:#45d7d0;
+    font-size:17px;
+}
+\n
+/* Reliable KPI icon labels */
+.stat-label span {
+    font-family: Arial, sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+}
+
+
+/* Upload success message */
+.success {
+    color: #45e6a5 !important;
+    background: rgba(24, 190, 125, 0.12);
+    border: 1px solid rgba(69, 230, 165, 0.4);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+
+
+/* UPLOAD PANEL VISIBILITY FIX */
+#testbed {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+#testbed .dropzone {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+#uploadButton {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 12px !important;
+    visibility: visible !important;
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <div class="logo">⬡</div>
+        <div>
+            <h1>Cloud Upload Security Agent</h1>
+            <p class="subtitle">AI-Powered Client-Side Security Assessment</p>
+        </div>
+    </div>
+    <nav class="header-nav">
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#security-results">Scans</a>
+        <a href="#verification">History</a>
+        <a href="#report">Reports</a>
+    </nav>
+    <div class="dashboard-heading">
+        <h1>Securing Direct-to-Cloud File Uploads using Autonomous AI Agents</h1>
+        <p>AI-Agent Driven Security Testing, Verification and Reporting</p>
+    </div>
+    <div class="status-pill">
+        <span class="dot" id="backendDot"></span>
+        <span id="backendStatus">Checking backend...</span>
+    </div>
+</header>
+
+<main id="dashboard">
+    <section class="intro">
+        <h2>Security Dashboard</h2>
+        <p>Assess direct-to-cloud uploads using AI Agents, run V1-V6 security checks and view the complete assessment report.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label"><span>UP</span> Upload Status</div>
+            <div class="stat-value blue" id="uploadStat">Ready</div>
+            <div class="stat-note">Current upload session</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label"><span>PL</span> Planned Tests</div>
+            <div class="stat-value accent" id="plannedStat">0</div>
+            <div class="stat-note">Security Planner Agent</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label"><span>EX</span> Tests Executed</div>
+            <div class="stat-value" id="checksStat">0</div>
+            <div class="stat-note">Security Test Engine</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label"><span>VR</span> Verification</div>
+            <div class="stat-value warning" id="reviewedStat">0</div>
+            <div class="stat-note">Verified by Verification Agent</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label"><span>RS</span> Overall Result</div>
+            <div class="stat-value accent" id="overallStat">Pending</div>
+            <div class="stat-note">Security Assessment</div>
+        </div>
+
+    </section>
+
+    <section class="columns">
+        <div class="panel" id="testbed">
+            <div class="panel-heading">
+                <div>
+                    <h3>Direct File Upload</h3>
+                    <p>Upload a file to the configured local storage testbed.</p>
+                </div>
+                <span class="tag">MinIO Testbed</span>
+            </div>
+            <div class="dropzone">
+                <div class="upload-icon">⇧</div>
+                <h3>Select a file to upload</h3>
+                <p>Your browser sends the file directly to a presigned upload URL.</p>
+                <input type="text" id="apiKeyInput" value="V1-DEMO-SECRET-2026" placeholder="API Key (V1 auth)" aria-label="Lab API Key" style="width:100%;margin:8px 0;padding:8px 10px;background:#0b1120;color:#e8eef8;border:1px solid #29384e;border-radius:7px;font-size:12px;">
+                <input type="file" id="fileInput">
+                <button class="primary-btn" id="uploadButton">Upload File</button>
+            </div>
+            <div class="file-info">
+                <span id="fileName">No file selected</span>
+                <span id="fileSize">—</span>
+            </div>
+            <p id="message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Security Workflow - AI Agents</h3>
+                    <p>Progress based on backend assessment responses.</p>
+                </div>
+                <span class="tag" id="workflowTag">Waiting</span>
+            </div>
+
+            <div class="workflow-item">
+                <div class="step-icon" id="step1Icon">1</div>
+                <div class="step-content">
+                    <h4>Browser Extension</h4>
+                    <p>Observe upload request and collect metadata.</p>
+                </div>
+                <span class="step-status" id="step1Status">Waiting</span>
+            </div>
+            <div class="workflow-item">
+                <div class="step-icon" id="step2Icon">2</div>
+                <div class="step-content">
+                    <h4>Security Planner Agent</h4>
+                    <p>Generate a test plan from observed metadata.</p>
+                </div>
+                <span class="step-status" id="step2Status">Waiting</span>
+            </div>
+            <div class="workflow-item">
+                <div class="step-icon" id="step3Icon">3</div>
+                <div class="step-content">
+                    <h4>Security Test Engine</h4>
+                    <p>Process preliminary metadata checks.</p>
+                </div>
+                <span class="step-status" id="step3Status">Waiting</span>
+            </div>
+            <div class="workflow-item">
+                <div class="step-icon" id="step4Icon">4</div>
+                <div class="step-content">
+                    <h4>Security Verification Agent</h4>
+                    <p>Review results and recommendations.</p>
+                </div>
+                <span class="step-status" id="step4Status">Waiting</span>
+            </div>
+            <div class="workflow-item">
+                <div class="step-icon" id="step5Icon">5</div>
+                <div class="step-content">
+                    <h4>Report Agent</h4>
+                    <p>Generate final security report and recommendations.</p>
+                </div>
+                <span class="step-status" id="step5Status">Waiting</span>
+            </div>
+
+            <div class="workflow-item cloud-storage-step">
+                <div class="step-icon">6</div>
+                <div class="step-content">
+                    <h4>Cloud Storage</h4>
+                    <p>Target storage service for the direct file upload.</p>
+                </div>
+                <span class="step-status">Target</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Planned Security Checks</h3>
+                <p>Tests generated by the Planner Agent.</p>
+            </div>
+            <span class="tag" id="testCountTag">0 tests</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Test</th><th>Priority</th><th>Reason</th></tr></thead>
+                <tbody id="plannedTestsBody">
+                    <tr><td colspan="3" class="empty">Waiting for assessment data.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3 id="security-results">Test Engine Results</h3>
+                <p>Preliminary checks based on observed metadata.</p>
+            </div>
+            <span class="tag" id="resultCountTag">0 results</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Test</th><th>Status</th><th>Details</th></tr></thead>
+                <tbody id="testResultsBody">
+                    <tr><td colspan="3" class="empty">No results available yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Active V1-V6 Security Results</h3>
+                <p>Live security tests and their verification evidence.</p>
+            </div>
+            <span class="tag" id="activeResultCountTag">0 / 6 tests</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Risk ID</th><th>Security Test</th><th>Status</th><th>Details</th><th>Evidence</th></tr>
+                </thead>
+                <tbody id="activeTestResultsBody">
+                    <tr><td colspan="5" class="empty">No active test results available yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3 id="verification">Verification Review</h3>
+                <p>Recommendations from the Verification Agent.</p>
+            </div>
+            <span class="tag" id="verificationCountTag">0 reviewed</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Test</th><th>Review</th><th>Recommendation</th></tr></thead>
+                <tbody id="verificationBody">
+                    <tr><td colspan="3" class="empty">No review available yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel report-panel">
+        <div class="panel-heading">
+            <div>
+                <h3 id="report">Security Assessment Report</h3>
+                <p>Summary, findings, evidence and recommendations from the backend.</p>
+            </div>
+            <button class="secondary-btn" id="downloadButton" disabled>Download JSON</button>
+        </div>
+
+        <div class="report-grid">
+            <div class="report-item">
+                <h4>Report Title</h4>
+                <p id="reportTitle">No report generated yet.</p>
+            </div>
+            <div class="report-item">
+                <h4>Generated At</h4>
+                <p id="reportDate">—</p>
+            </div>
+            <div class="report-item">
+                <h4>Upload Target</h4>
+                <p id="reportTarget">—</p>
+            </div>
+            <div class="report-item">
+                <h4>Assessment Scope</h4>
+                <p id="reportScope">—</p>
+            </div>
+            <div class="report-item">
+                <h4>Overall Status</h4>
+                <p id="reportOverallStatus">Awaiting assessment</p>
+            </div>
+            <div class="report-item">
+                <h4>Checks Processed</h4>
+                <p id="reportCheckSummary">—</p>
+            </div>
+        </div>
+
+        <div class="report-subsection summary-card">
+            <h3>Assessment Summary</h3>
+            <p id="reportSummary" class="muted">Upload a file to generate an assessment.</p>
+        </div>
+
+        <div class="report-subsection findings-card" id="findings">
+            <h3>Security Findings</h3>
+            <div class="finding-counters">
+                <div class="finding-counter danger">
+                    <span>Vulnerabilities</span>
+                    <strong id="vulnerabilityCount">0</strong>
+                </div>
+                <div class="finding-counter warning">
+                    <span>Warnings</span>
+                    <strong id="warningCount">0</strong>
+                </div>
+                <div class="finding-counter safe">
+                    <span>Safe Checks</span>
+                    <strong id="safeCount">0</strong>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Test</th><th>Status</th><th>Details</th><th>Evidence</th></tr></thead>
+                    <tbody id="reportFindingsBody">
+                        <tr><td colspan="4" class="empty">No findings available yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="report-subsection recommendations-card">
+            <h3>Recommendations</h3>
+            <ul id="reportRecommendations" class="muted">
+                <li>Recommendations will appear after assessment.</li>
+            </ul>
+        </div>
+
+        <div class="report-subsection">
+            <h3 id="reportVerification">Verification Review</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Test</th><th>Review Status</th><th>Recommendation</th></tr></thead>
+                    <tbody id="reportReviewBody">
+                        <tr><td colspan="3" class="empty">No verification review available yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="report-subsection">
+            <h3>Assessment Limitations</h3>
+            <ul id="reportLimitations" class="muted">
+                <li>Limitations will appear after assessment.</li>
+            </ul>
+        </div>
+
+        <div class="notice">
+            <strong>Important:</strong>
+            These are preliminary, rule-based checks. Findings require independent
+            verification; this report does not certify that the system is secure.
+        </div>
+    </section>
+</main>
+
+<footer>
+    AI-Based Client-Side Security Auditing for Direct Cloud Uploads<br>
+    Local development testbed · Results require independent verification
+</footer>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+
+const fileInput = document.getElementById("fileInput");
+const uploadButton = document.getElementById("uploadButton");
+const message = document.getElementById("message");
+const downloadButton = document.getElementById("downloadButton");
+
+let latestReport = null;
+let lastAssessmentKey = "";
+
+function setMessage(text, type = "info") {
+    message.textContent = text;
+    message.className = type;
+}
+
+function setStep(number, status) {
+    const icon = document.getElementById(`step${number}Icon`);
+    const label = document.getElementById(`step${number}Status`);
+    if (!icon || !label) return;
+
+    label.textContent = status;
+    icon.textContent = status === "Complete" ? "✓" : number;
+    icon.classList.toggle("done", status === "Complete");
+}
+
+function setWorkflowComplete() {
+    for (let i = 1; i <= 5; i++) setStep(i, "Complete");
+    document.getElementById("workflowTag").textContent = "Complete";
+}
+
+function showEmptyRow(bodyId, columns, text) {
+    const body = document.getElementById(bodyId);
+    if (!body) return;
+
+    body.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = columns;
+    cell.className = "empty";
+    cell.textContent = text;
+    row.appendChild(cell);
+    body.appendChild(row);
+}
+
+function makeCell(value) {
+    const cell = document.createElement("td");
+    cell.textContent = value == null ? "—" : String(value);
+    return cell;
+}
+
+function renderRows(bodyId, items, columns, builder, emptyText) {
+    const body = document.getElementById(bodyId);
+    if (!body) return;
+
+    body.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) {
+        showEmptyRow(bodyId, columns, emptyText);
+        return;
+    }
+    items.forEach(item => body.appendChild(builder(item)));
+}
+
+function updatePlannedTests(plan) {
+    const tests = plan?.tests || [];
+
+    document.getElementById("plannedStat").textContent =
+        plan?.number_of_tests ?? tests.length;
+    document.getElementById("testCountTag").textContent =
+        `${tests.length} tests`;
+
+    renderRows("plannedTestsBody", tests, 3, item => {
+        const row = document.createElement("tr");
+        row.append(
+            makeCell(item.test),
+            makeCell(item.priority),
+            makeCell(item.reason)
+        );
+        return row;
+    }, "No planned tests returned.");
+}
+
+function updateTestResults(data) {
+    const results = data?.results || [];
+
+    document.getElementById("checksStat").textContent =
+        data?.number_of_results ?? results.length;
+    document.getElementById("resultCountTag").textContent =
+        `${results.length} results`;
+
+    renderRows("testResultsBody", results, 3, item => {
+        const row = document.createElement("tr");
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.className = "badge";
+        badge.textContent = item.status || "UNKNOWN";
+        statusCell.appendChild(badge);
+
+        row.append(
+            makeCell(item.test || item.test_name),
+            statusCell,
+            makeCell(item.details)
+        );
+        return row;
+    }, "No test results returned.");
+}
+
+function updateActiveTestResults(data) {
+    const results = data?.results || [];
+    window.latestActiveTestResults = results;
+    const countTag = document.getElementById("activeResultCountTag");
+
+    if (countTag) countTag.textContent = `${results.length} / 6 tests`;
+
+    renderRows("activeTestResultsBody", results, 5, item => {
+        const row = document.createElement("tr");
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.className = "badge";
+        badge.textContent = item.observed_label || item.status || "UNKNOWN";
+        statusCell.appendChild(badge);
+
+        const evidence = document.createElement("details");
+        const summary = document.createElement("summary");
+        const pre = document.createElement("pre");
+
+        summary.textContent = "View evidence";
+        pre.textContent = JSON.stringify(item.evidence || {}, null, 2);
+        evidence.append(summary, pre);
+
+        const evidenceCell = document.createElement("td");
+        evidenceCell.appendChild(evidence);
+
+        row.append(
+            makeCell(item.risk_id || "N/A"),
+            makeCell(item.risk_class || "Unknown test"),
+            statusCell,
+            makeCell(item.details || "No details available"),
+            evidenceCell
+        );
+
+        return row;
+    }, "No active V1-V6 results available.");
+}
+
+function updateVerification(data) {
+    const results = data?.results || [];
+    const reviewedStat = document.getElementById("reviewedStat");
+
+    if (reviewedStat) {
+        reviewedStat.textContent =
+            data?.number_reviewed ?? results.length;
+    }
+
+    document.getElementById("verificationCountTag").textContent =
+        `${results.length} reviewed`;
+
+    renderRows("verificationBody", results, 3, item => {
+        const row = document.createElement("tr");
+        row.append(
+            makeCell(item.test || item.test_name),
+            makeCell(
+                item.verification_status ||
+                item.review_status ||
+                item.status
+            ),
+            makeCell(item.recommendation)
+        );
+        return row;
+    }, "No verification results returned.");
+}
+
+function updateSecurityReport(report, observation, verificationReport) {
+    if (!report) return;
+
+    latestReport = report;
+    downloadButton.disabled = false;
+
+    document.getElementById("reportTitle").textContent =
+        report.report_title || "Security Assessment";
+
+    document.getElementById("reportDate").textContent =
+        report.generated_at
+            ? new Date(report.generated_at).toLocaleString()
+            : "—";
+
+    const details = report.upload_details || observation || {};
+
+    document.getElementById("reportTarget").textContent =
+        `${details.bucket || "Unknown bucket"} / ${details.object || "Unknown object"}`;
+
+    document.getElementById("reportScope").textContent =
+        report.assessment_scope || "Observed upload metadata";
+
+    const overallStatus =
+        report.overall_status || "PRELIMINARY_ASSESSMENT";
+
+    document.getElementById("reportOverallStatus").textContent =
+        overallStatus;
+
+    const overallStat = document.getElementById("overallStat");
+    if (overallStat) {
+        overallStat.textContent = overallStatus.replace(/_/g, " ");
+    }
+
+    const summary = report.summary || {};
+
+    document.getElementById("reportCheckSummary").textContent =
+        `${summary.processed_checks ?? report.checks_processed ?? 0} processed / ` +
+        `${summary.planned_tests ?? report.planned_test_count ?? 0} planned`;
+
+    document.getElementById("reportSummary").textContent =
+        summary.note ||
+        `Processed ${summary.processed_checks ?? report.checks_processed ?? 0} preliminary checks. Results are based on observed upload metadata.`;
+
+    const findings = report.findings || report.check_results || [];
+
+    const countStatus = status => {
+        const value = String(status || "").toUpperCase();
+        if (["VULNERABLE", "FAIL", "FAILED", "CRITICAL"].includes(value)) return "vulnerable";
+        if (["SAFE", "PASS", "PASSED"].includes(value)) return "safe";
+        return "warning";
+    };
+
+    const activeResults = window.latestActiveTestResults || [];
+
+    const counts = activeResults.length > 0
+        ? activeResults.reduce((total, item) => {
+            total[countStatus(item.observed_label || item.status)]++;
+            return total;
+        }, { vulnerable: 0, warning: 0, safe: 0 })
+        : findings.reduce((total, item) => {
+            total[countStatus(item.status)]++;
+            return total;
+        }, { vulnerable: 0, warning: 0, safe: 0 });
+
+    document.getElementById("vulnerabilityCount").textContent = counts.vulnerable;
+    document.getElementById("warningCount").textContent = counts.warning;
+    document.getElementById("safeCount").textContent = counts.safe;
+
+    renderRows("reportFindingsBody", findings, 4, item => {
+        const row = document.createElement("tr");
+        const evidence = item.evidence;
+
+        row.append(
+            makeCell(item.test_name || item.test || "Unknown test"),
+            makeCell(item.status || "NEEDS_REVIEW"),
+            makeCell(item.details || "No details provided."),
+            makeCell(
+                evidence == null
+                    ? "No separate evidence recorded"
+                    : typeof evidence === "string"
+                        ? evidence
+                        : JSON.stringify(evidence)
+            )
+        );
+        return row;
+    }, "No findings available.");
+
+    const recommendations = report.recommendations || [];
+    const recommendationList =
+        document.getElementById("reportRecommendations");
+    recommendationList.replaceChildren();
+
+    if (recommendations.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No recommendations were returned.";
+        recommendationList.appendChild(li);
+    } else {
+        recommendations.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = typeof item === "string"
+                ? item
+                : `${item.test_name || "General"}: ${item.recommendation || "Review evidence."}`;
+            recommendationList.appendChild(li);
+        });
+    }
+
+    const reviews = verificationReport?.results ||
+        report.reviewed_results || [];
+
+    renderRows("reportReviewBody", reviews, 3, item => {
+        const row = document.createElement("tr");
+        row.append(
+            makeCell(item.test || item.test_name || "Unknown test"),
+            makeCell(
+                item.verification_status ||
+                item.review_status ||
+                item.status ||
+                "NEEDS_REVIEW"
+            ),
+            makeCell(
+                item.recommendation ||
+                "Independent verification required."
+            )
+        );
+        return row;
+    }, "No verification review available.");
+
+    const limitations = report.limitations || [];
+    const limitationList = document.getElementById("reportLimitations");
+    limitationList.replaceChildren();
+
+    if (limitations.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No limitations were provided.";
+        limitationList.appendChild(li);
+    } else {
+        limitations.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            limitationList.appendChild(li);
+        });
+    }
+}
+
+async function checkBackend() {
+    const dot = document.getElementById("backendDot");
+    const status = document.getElementById("backendStatus");
+
+    try {
+        const response = await fetch(`${API_BASE}/health`);
+        if (!response.ok) throw new Error("Backend unavailable");
+
+        dot.classList.add("online");
+        status.textContent = "Backend connected";
+    } catch (error) {
+        dot.classList.remove("online");
+        status.textContent = "Backend unavailable";
+    }
+}
+
+async function loadLatestAssessment() {
+    try {
+        const response = await fetch(`${API_BASE}/latest-assessment`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        if (data.status !== "completed") return;
+
+        const assessmentKey = JSON.stringify(data);
+        if (assessmentKey === lastAssessmentKey) return;
+        lastAssessmentKey = assessmentKey;
+
+        updatePlannedTests(data.test_plan);
+        updateTestResults(data.test_results);
+        updateActiveTestResults(data.active_test_results);
+
+        const activeResults = Array.isArray(data.active_test_results)
+            ? data.active_test_results
+            : (data.active_test_results?.results || []);
+        const activeCount = activeResults.length;
+
+        if (activeCount > 0) {
+            document.getElementById("plannedStat").textContent = activeCount;
+            document.getElementById("checksStat").textContent = activeCount;
+        }
+
+        updateVerification(data.verification_report);
+        updateSecurityReport(
+            data.security_report,
+            data.security_observation,
+            data.verification_report
+        );
+
+        document.getElementById("uploadStat").textContent = "Assessed";
+        setWorkflowComplete();
+    } catch (error) {
+        console.error("Assessment fetch failed:", error);
+    }
+}
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+
+    document.getElementById("fileName").textContent =
+        file ? file.name : "No file selected";
+
+    document.getElementById("fileSize").textContent = file
+        ? file.size < 1024
+            ? `${file.size} bytes`
+            : `${(file.size / 1024).toFixed(1)} KB`
+        : "—";
+});
+
+async function uploadFile() {
+    const file = fileInput.files[0];
+
+    if (!file) {
+        setMessage("Please select a file first.", "error");
+        return;
+    }
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading...";
+    downloadButton.disabled = true;
+    document.getElementById("uploadStat").textContent = "Running";
+    document.getElementById("workflowTag").textContent = "In progress";
+    lastAssessmentKey = "";
+
+    for (let i = 1; i <= 5; i++) setStep(i, "Waiting");
+
+    try {
+        setStep(1, "Complete");
+        setMessage("Requesting a presigned upload URL...", "info");
+
+        const apiKeyInput = document.getElementById("apiKeyInput");
+        const apiKey = apiKeyInput ? apiKeyInput.value.trim() : "";
+        const contentType = file.type || "application/octet-stream";
+        const uploadParams = new URLSearchParams({
+            filename: file.name,
+            content_type: contentType,
+            file_size: String(file.size)
+        });
+        const requestHeaders = apiKey ? { "x-api-key": apiKey } : {};
+
+        const response = await fetch(
+            `${API_BASE}/upload-url?${uploadParams.toString()}`,
+            { headers: requestHeaders }
+        );
+        const data = await response.json();
+
+        if (!response.ok || !data.upload_url) {
+            throw new Error(
+                data.detail || data.error || "Could not get upload URL"
+            );
+        }
+
+        const uploadUrl = new URL(data.upload_url);
+        const pathParts = uploadUrl.pathname.split("/").filter(Boolean);
+        const bucket = pathParts[0] || "upload-test-bucket";
+        const objectName =
+            decodeURIComponent(pathParts.slice(1).join("/")) || file.name;
+        const query = uploadUrl.searchParams;
+
+        setMessage("Uploading file directly to storage...", "info");
+
+        const uploadResponse = await fetch(data.upload_url, {
+            method: "PUT",
+            body: file,
+            headers: {
+                "Content-Type": file.type || "application/octet-stream"
+            }
+        });
+
+        if (!uploadResponse.ok) {
+            throw new Error(
+                `Storage upload failed (HTTP ${uploadResponse.status})`
+            );
+        }
+
+        document.getElementById("uploadStat").textContent = "Uploaded";
+        setStep(2, "Complete");
+        setMessage(
+            "? File Uploaded Successfully! Security assessment is starting...",
+            "success"
+        );
+
+        const dateStamp = query.get("X-Amz-Date");
+        let credentialTime = null;
+
+        if (dateStamp && /^\d{8}T\d{6}Z$/.test(dateStamp)) {
+            credentialTime = new Date(
+                `${dateStamp.slice(0, 4)}-${dateStamp.slice(4, 6)}-${dateStamp.slice(6, 8)}T${dateStamp.slice(9, 11)}:${dateStamp.slice(11, 13)}:${dateStamp.slice(13, 15)}Z`
+            ).toISOString();
+        }
+
+        const observation = {
+            method: "PUT",
+            host: uploadUrl.host,
+            bucket: bucket,
+            object: objectName,
+            credentialPresent: Boolean(query.get("X-Amz-Credential")),
+            credentialTime: credentialTime,
+            expirySeconds: Number(query.get("X-Amz-Expires")) || null,
+            signaturePresent: Boolean(query.get("X-Amz-Signature")),
+            fileName: file.name,
+            fileExtension: file.name.includes(".")
+                ? file.name.split(".").pop().toLowerCase()
+                : "",
+            contentType: file.type || "application/octet-stream",
+            fileSize: file.size,
+            maxFileSize: data.policy?.max_file_size ?? null,
+            allowedContentTypes: data.policy?.allowed_content_types ?? [],
+            uploadStatus: "uploaded",
+            overwriteChecked: false,
+            overwriteAllowed: false,
+            callbackChecked: false,
+            callbackValid: false
+        };
+
+        setStep(3, "Complete");
+
+        const assessmentResponse = await fetch(
+            `${API_BASE}/security-observation`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(observation)
+            }
+        );
+
+        const assessmentData = await assessmentResponse.json();
+
+        if (!assessmentResponse.ok) {
+            throw new Error(
+                assessmentData.detail ||
+                assessmentData.error ||
+                `Assessment failed (HTTP ${assessmentResponse.status})`
+            );
+        }
+
+        if (assessmentData.status !== "completed") {
+            throw new Error(
+                assessmentData.message ||
+                "Backend did not complete the assessment"
+            );
+        }
+
+        lastAssessmentKey = JSON.stringify(assessmentData);
+
+        updatePlannedTests(assessmentData.test_plan);
+        updateTestResults(assessmentData.test_results);
+        updateVerification(assessmentData.verification_report);
+
+        updateSecurityReport(
+            assessmentData.security_report,
+            assessmentData.security_observation || observation,
+            assessmentData.verification_report
+        );
+
+        setStep(4, "Complete");
+        setStep(5, "Complete");
+
+        document.getElementById("workflowTag").textContent = "Complete";
+        document.getElementById("uploadStat").textContent = "Assessed";
+
+        setMessage(
+            "Upload and assessment completed. Review the preliminary results below.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Upload/assessment failed:", error);
+
+        document.getElementById("uploadStat").textContent = "Failed";
+        document.getElementById("workflowTag").textContent = "Needs attention";
+
+        setMessage("Upload/assessment failed: " + error.message, "error");
+    } finally {
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload File";
+    }
+}
+
+uploadButton.addEventListener("click", uploadFile);
+
+downloadButton.addEventListener("click", () => {
+    if (!latestReport) return;
+
+    const blob = new Blob(
+        [JSON.stringify(latestReport, null, 2)],
+        { type: "application/json" }
+    );
+
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = objectUrl;
+    link.download = "cloud-upload-security-report.json";
+    link.click();
+
+    URL.revokeObjectURL(objectUrl);
+});
+
+checkBackend();
+loadLatestAssessment();
+setInterval(checkBackend, 10000);
+</script>
+</body>''
+</html>
+
